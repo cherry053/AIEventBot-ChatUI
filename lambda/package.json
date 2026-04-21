@@ -1,0 +1,9 @@
+{
+  "name": "realswipe-verification-lambda",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "aws-sdk": "^2.1600.0",
+    "mongodb": "^6.3.0"
+  }
+}

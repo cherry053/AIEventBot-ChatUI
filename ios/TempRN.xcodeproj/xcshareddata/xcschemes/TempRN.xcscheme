@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "RN0772.app"
-               BlueprintName = "RN0772"
-               ReferencedContainer = "container:RN0772.xcodeproj">
+               BuildableName = "TempRN.app"
+               BlueprintName = "TempRN"
+               ReferencedContainer = "container:TempRN.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "RN0772Tests.xctest"
-               BlueprintName = "RN0772Tests"
-               ReferencedContainer = "container:RN0772.xcodeproj">
+               BuildableName = "TempRNTests.xctest"
+               BlueprintName = "TempRNTests"
+               ReferencedContainer = "container:TempRN.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "RN0772.app"
-            BlueprintName = "RN0772"
-            ReferencedContainer = "container:RN0772.xcodeproj">
+            BuildableName = "TempRN.app"
+            BlueprintName = "TempRN"
+            ReferencedContainer = "container:TempRN.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "RN0772.app"
-            BlueprintName = "RN0772"
-            ReferencedContainer = "container:RN0772.xcodeproj">
+            BuildableName = "TempRN.app"
+            BlueprintName = "TempRN"
+            ReferencedContainer = "container:TempRN.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

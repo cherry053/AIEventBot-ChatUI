@@ -1,0 +1,62 @@
+service: realswipe-verification
+useDotenv: true
+
+package:
+  individually: true
+  patterns:
+    - '!**'
+    - 'lambda/*.js'
+    - 'lambda/node_modules/**'
+
+# Serverless loads .env for ${env:...} resolution via useDotenv above.
+# Only variables explicitly listed under provider.environment are sent to Lambda.
+# Make sure .env is filled in — see .env.example.
+# Use AWS_PROFILE in your shell or pass --aws-profile on the deploy command
+# to select which local AWS credentials Serverless should use.
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ${env:AWS_REGION}
+  environment:
+    S3_BUCKET_NAME: ${env:S3_BUCKET_NAME}
+    MONGO_URI: ${env:MONGO_URI}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - rekognition:DetectFaces
+            - rekognition:CompareFaces
+          Resource: "*"
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:GetObject
+            - s3:DeleteObject
+          Resource: "arn:aws:s3:::${env:S3_BUCKET_NAME}/*"
+
+functions:
+  getPresignedUrl:
+    handler: lambda/get-presigned-url-handler.handler
+    events:
+      - http:
+          path: get-upload-url
+          method: post
+          cors: true
+
+  verifyFace:
+    handler: lambda/face-verify-handler.handler
+    events:
+      - http:
+          path: verify-face
+          method: post
+          cors: true
+
+  livenessCheck:
+    handler: lambda/liveness-check-handler.handler
+    events:
+      - http:
+          path: liveness-check
+          method: post
+          cors: true

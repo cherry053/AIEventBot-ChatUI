@@ -1,4 +1,4 @@
-package com.rn0772
+package com.temprn
 
 import android.app.Application
 import com.facebook.react.PackageList
