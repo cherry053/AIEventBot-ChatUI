@@ -1,0 +1,43 @@
+# Serverless Framework Configuration
+# Deploys Lambda functions to AWS for the Event Bot backend
+# Handles API Gateway routes, permissions, and environment variables
+
+service: event-bot-backend
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  environment:
+    MONGODB_URI: ${env:MONGODB_URI}        # MongoDB connection string (set in .env or AWS Systems Manager)
+    LEX_BOT_ID: ${env:LEX_BOT_ID}          # Amazon Lex Bot ID
+    LEX_BOT_ALIAS: ${env:LEX_BOT_ALIAS}    # Amazon Lex Bot Alias
+    SNS_TOPIC_ARN: ${env:SNS_TOPIC_ARN}    # SNS Topic for email notifications
+    ADMIN_URL: ${env:ADMIN_URL}            # Admin dashboard URL for event review
+
+functions:
+  # Handles chat messages between mobile app and Lex bot
+  lexChat:
+    handler: lambda/event-bot/lexChat.handler
+    events:
+      - http:
+          path: /bot/chat
+          method: post
+          cors: true
+    iamRoleStatements:
+      - Effect: Allow
+        Action:
+          - lex:RecognizeText
+        Resource: "*"
+
+  # Handles event submission when all questions are answered
+  lexFulfillment:
+    handler: lambda/event-bot/lexFulfillment.handler
+    iamRoleStatements:
+      - Effect: Allow
+        Action:
+          - sns:Publish
+        Resource: "*"
+
+plugins:
+  - serverless-offline  # For local testing

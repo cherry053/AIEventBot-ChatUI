@@ -10,8 +10,17 @@
     "test": "jest"
   },
   "dependencies": {
+    "@aws-sdk/client-lex-runtime-v2": "^3.1034.0",
+    "@expo/react-native-action-sheet": "^4.1.1",
+    "dayjs": "^1.11.20",
     "react": "18.3.1",
-    "react-native": "0.77.2"
+    "react-native": "0.77.2",
+    "react-native-gesture-handler": "^2.31.1",
+    "react-native-gifted-chat": "^3.3.2",
+    "react-native-keyboard-controller": "^1.21.6",
+    "react-native-reanimated": "^4.3.0",
+    "react-native-safe-area-context": "^5.7.0",
+    "react-native-zoom-reanimated": "^1.5.3"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
