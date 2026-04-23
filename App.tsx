@@ -27,7 +27,7 @@
 import React, { useEffect, useState } from "react";
 import { StatusBar } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Config from "react-native-config";
+import { ENABLE_VERIFICATION_TEST_MODE as TEST_MODE, DEMO_USER_ID } from "@env";
 
 import SplashScreen from "./src/screens/SplashScreen";
 import OnboardingNameScreen from "./src/screens/OnboardingNameScreen";
@@ -43,8 +43,7 @@ import PhotoUploadScreen from "./src/screens/PhotoUploadScreen";
 const STORAGE_KEY_NAME = "@realswipe:user_name";
 const STORAGE_KEY_BIRTHDAY = "@realswipe:user_birthday";
 const STORAGE_KEY_GENDER = "@realswipe:user_gender";
-const ENABLE_VERIFICATION_TEST_MODE =
-  Config.ENABLE_VERIFICATION_TEST_MODE === "true";
+const ENABLE_VERIFICATION_TEST_MODE = TEST_MODE === "true";
 
 // Exported so screens can type the navigate prop without a circular import.
 export type Screen =
@@ -84,7 +83,7 @@ export default function App(): React.JSX.Element {
   >("onboarding");
 
   // In production this comes from Auth0 / your auth layer.
-  const userId = Config.DEMO_USER_ID ?? "demo-user";
+  const userId = DEMO_USER_ID ?? "demo-user";
 
   // ── Startup: decide whether to onboard or go straight to profile ───────────
 

@@ -8,10 +8,10 @@
  * To force real mode: make sure API_BASE_URL is set in .env.
  */
 
-import Config from 'react-native-config';
+import { API_BASE_URL } from '@env';
 
 // Falls back to mock automatically if the .env key is missing
-export const USE_MOCK = !Config.API_BASE_URL;
+export const USE_MOCK = !API_BASE_URL;
 
 function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));

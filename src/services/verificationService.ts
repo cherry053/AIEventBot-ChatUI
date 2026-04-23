@@ -9,10 +9,10 @@
  * so the app still runs during local development without a deployed backend.
  */
 
-import Config from 'react-native-config';
+import { API_BASE_URL } from '@env';
 import * as Mock from './verificationServiceMock';
 
-const BASE_URL = Config.API_BASE_URL;
+const BASE_URL = API_BASE_URL;
 const TIMEOUT_MS = 15_000;
 
 // ── Internal helpers ──────────────────────────────────────────────────────────

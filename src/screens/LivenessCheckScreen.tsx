@@ -26,7 +26,7 @@ import {
   useCameraDevice,
   useCameraPermission,
 } from 'react-native-vision-camera';
-import Config from 'react-native-config';
+import { API_BASE_URL } from '@env';
 import Feather from 'react-native-vector-icons/Feather';
 import {
   getPresignedUploadUrl,
@@ -55,7 +55,7 @@ export default function LivenessCheckScreen({
   const [stage, setStage] = useState<Stage>('idle');
   const [permissionRequested, setPermissionRequested] = useState(false);
 
-  const isMock = !Config.API_BASE_URL;
+  const isMock = !API_BASE_URL;
 
   // ── Permission ─────────────────────────────────────────────────────────────
 
