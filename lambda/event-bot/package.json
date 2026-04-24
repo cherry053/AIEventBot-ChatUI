@@ -1,0 +1,11 @@
+{
+  "name": "event-bot-lambda",
+  "version": "1.0.0",
+  "description": "Lambda functions for Event Bot with Amazon Lex",
+  "main": "lexChat.js",
+  "dependencies": {
+    "@aws-sdk/client-lex-runtime-v2": "^3.600.0",
+    "@aws-sdk/client-sns": "^3.600.0",
+    "mongodb": "^6.5.0"
+  }
+}

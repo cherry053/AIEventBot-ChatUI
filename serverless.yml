@@ -1,12 +1,16 @@
-service: realswipe-verification
+service: realswipe-verification-and-event-bot
 useDotenv: true
 
 package:
   individually: true
   patterns:
     - '!**'
-    - 'lambda/*.js'
-    - 'lambda/node_modules/**'
+    - 'lambda/**/*.js'
+    - 'lambda/**/node_modules/**'
+    - 'lambda/package.json'
+    - 'lambda/package-lock.json'
+    - 'lambda/event-bot/package.json'
+    - 'lambda/event-bot/package-lock.json'
 
 # Serverless loads .env for ${env:...} resolution via useDotenv above.
 # Only variables explicitly listed under provider.environment are sent to Lambda.
@@ -16,11 +20,16 @@ package:
 
 provider:
   name: aws
-  runtime: nodejs18.x
+  runtime: nodejs20.x
   region: ${env:AWS_REGION}
   environment:
     S3_BUCKET_NAME: ${env:S3_BUCKET_NAME}
     MONGO_URI: ${env:MONGO_URI}
+
+    LEX_BOT_ID: ${env:LEX_BOT_ID}          # Amazon Lex Bot ID
+    LEX_BOT_ALIAS: ${env:LEX_BOT_ALIAS}    # Amazon Lex Bot Alias
+    SNS_TOPIC_ARN: ${env:SNS_TOPIC_ARN}    # SNS Topic for email notifications
+    ADMIN_URL: ${env:ADMIN_URL}
   iam:
     role:
       statements:
@@ -35,6 +44,15 @@ provider:
             - s3:GetObject
             - s3:DeleteObject
           Resource: "arn:aws:s3:::${env:S3_BUCKET_NAME}/*"
+
+        - Effect: Allow
+          Action:
+            - lex:RecognizeText
+          Resource: "*"
+        - Effect: Allow
+          Action:
+            - sns:Publish
+          Resource: "*"
 
 functions:
   getPresignedUrl:
@@ -60,3 +78,19 @@ functions:
           path: liveness-check
           method: post
           cors: true
+
+  # Handles chat messages between mobile app and Lex bot
+  lexChat:
+    handler: lambda/event-bot/lexChat.handler
+    events:
+      - http:
+          path: /bot/chat
+          method: post
+          cors: true
+
+  # Handles event submission when all questions are answered
+  lexFulfillment:
+    handler: lambda/event-bot/lexFulfillment.handler
+
+plugins:
+  - serverless-offline  # For local testing

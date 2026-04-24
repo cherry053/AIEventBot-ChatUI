@@ -39,6 +39,7 @@ import FaceDetectingScreen from "./src/screens/FaceDetectingScreen";
 import LivenessCheckScreen from "./src/screens/LivenessCheckScreen";
 import VerificationSuccessScreen from "./src/screens/VerificationSuccessScreen";
 import PhotoUploadScreen from "./src/screens/PhotoUploadScreen";
+import EventBotScreen from './src/screens/EventBotScreen';
 
 const STORAGE_KEY_NAME = "@realswipe:user_name";
 const STORAGE_KEY_BIRTHDAY = "@realswipe:user_birthday";
@@ -56,7 +57,8 @@ export type Screen =
   | "verifyIntro"
   | "faceDetecting"
   | "livenessCheck"
-  | "verificationSuccess";
+  | "verificationSuccess"
+  | "eventBot";
 
 export default function App(): React.JSX.Element {
   // null = still reading AsyncStorage; we render nothing until resolved.
@@ -250,6 +252,10 @@ export default function App(): React.JSX.Element {
 
       {currentScreen === "verificationSuccess" && (
         <VerificationSuccessScreen navigate={navigate} />
+      )}
+
+      {currentScreen === "eventBot" && (
+        <EventBotScreen navigate={navigate} />
       )}
     </>
   );
