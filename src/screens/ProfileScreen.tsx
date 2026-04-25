@@ -160,7 +160,7 @@ export default function ProfileScreen({
 
       {/* ── Bottom tab bar ────────────────────────────── */}
       <View style={styles.tabBar}>
-        <TouchableOpacity style={styles.tabItem}>
+        <TouchableOpacity onPress={() => navigate("cheetahMode")} style={styles.tabItem}>
           <Text style={styles.tabEmojiInactive}>🐆</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem}>

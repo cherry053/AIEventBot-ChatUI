@@ -40,6 +40,7 @@ import LivenessCheckScreen from "./src/screens/LivenessCheckScreen";
 import VerificationSuccessScreen from "./src/screens/VerificationSuccessScreen";
 import PhotoUploadScreen from "./src/screens/PhotoUploadScreen";
 import EventBotScreen from './src/screens/EventBotScreen';
+import CheetahModeScreen from './src/screens/CheetahModeScreen';
 
 const STORAGE_KEY_NAME = "@realswipe:user_name";
 const STORAGE_KEY_BIRTHDAY = "@realswipe:user_birthday";
@@ -58,7 +59,8 @@ export type Screen =
   | "faceDetecting"
   | "livenessCheck"
   | "verificationSuccess"
-  | "eventBot";
+  | "eventBot"
+  | "cheetahMode";
 
 export default function App(): React.JSX.Element {
   // null = still reading AsyncStorage; we render nothing until resolved.
@@ -252,6 +254,10 @@ export default function App(): React.JSX.Element {
 
       {currentScreen === "verificationSuccess" && (
         <VerificationSuccessScreen navigate={navigate} />
+      )}
+
+      {currentScreen === "cheetahMode" && (
+        <CheetahModeScreen navigate={navigate} />
       )}
 
       {currentScreen === "eventBot" && (
