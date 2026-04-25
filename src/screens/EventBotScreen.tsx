@@ -1,6 +1,10 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { GiftedChat, IMessage, QuickReplies } from 'react-native-gifted-chat';
+import { View, StyleSheet, Text, TouchableOpacity, KeyboardAvoidingView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { GiftedChat, IMessage, QuickReplies, InputToolbar, Send, Bubble } from 'react-native-gifted-chat';
+import { Screen } from "../../App";
+import Feather from 'react-native-vector-icons/Feather';
+import EventBotHeader from '../components/EventBotHeader';
 
 interface Question {
   id: number;
@@ -9,10 +13,15 @@ interface Question {
   quickReplies?: QuickReplies;
 }
 
-const EventBotScreen = () => {
+interface Props {
+  navigate: (screen: Screen) => void;
+}
+
+const EventBotScreen = ({ navigate }: Props) => {
   const [messages, setMessages] = useState<IMessage[]>([]);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [chatFinished, setChatFinished] = useState(false);
 
   const questions: Question[] = [
     { 
@@ -57,7 +66,7 @@ const EventBotScreen = () => {
         user: {
           _id: 2,
           name: 'Event Bot',
-          avatar: '🤖',
+          avatar: 'https://api.dicebear.com/7.x/bottts/png?seed=eventchatbot',
         },
         quickReplies: questions[0].quickReplies,
       },
@@ -92,7 +101,7 @@ const EventBotScreen = () => {
           user: {
             _id: 2,
             name: 'Event Bot',
-            avatar: '🤖',
+            avatar: 'https://api.dicebear.com/7.x/bottts/png?seed=eventchatbot',
           },
           quickReplies: questions[nextQuestion].quickReplies,
         };
@@ -121,7 +130,7 @@ Perfect! Here's your submission:
           user: {
             _id: 2,
             name: 'Event Bot',
-            avatar: '🤖',
+            avatar: 'https://api.dicebear.com/7.x/bottts/png?seed=eventchatbot',
           },
         };
 
@@ -133,6 +142,7 @@ Perfect! Here's your submission:
           ...answers,
           purpose: userMessage.text
         });
+        setChatFinished(true);
       }
     }, 800);
   }, [currentQuestion, answers]);
@@ -154,27 +164,141 @@ Perfect! Here's your submission:
     onSend([message]);
   }, [onSend]);
 
-  return (
-    <View style={styles.container}>
-      <GiftedChat
-        messages={messages}
-        onSend={messages => onSend(messages)}
-        onQuickReply={onQuickReply}
-        user={{
-          _id: 1,
-          name: 'You',
-        }}
-        textInputProps={{ placeholder: 'Type your answer...' }}
+  // Explicitly reset and navigate if close button is pressed
+  const handleExit = () => {
+    setMessages([]);
+    setAnswers({});
+    setCurrentQuestion(0);
+    navigate("cheetahMode");
+  };
+
+  // Style user input textbox
+  const renderInputToolbar = (props: any) => {
+    return (
+      <InputToolbar
+        {...props}
+        containerStyle={styles.inputToolbar}
       />
-    </View>
+    );
+  };
+
+  const renderSend = (props: any) => {
+    return (
+      <Send {...props} containerStyle={styles.sendContainer}>
+        <Feather name="send" size={22} color="#E85C74" />
+      </Send>
+    );
+  };
+
+  // Style bot and user messages
+  const renderBubble = (props) => {
+    return (
+      <Bubble
+        {...props}
+        wrapperStyle={{
+          left: styles.botBubble,
+          right: styles.userBubble,
+        }}
+        textStyle={{
+          left: styles.botText,
+          right: styles.userText,
+        }}
+      />
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <EventBotHeader handleExit={handleExit} />
+      {/* ── Chatbot Messages and Input ─────────────────────────── */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" >
+        <View style={styles.container}>
+          <GiftedChat
+            messages={messages}
+            onSend={messages => onSend(messages)}
+            onQuickReply={onQuickReply}
+            user={{
+              _id: 1,
+              name: 'You',
+            }}
+            renderInputToolbar={chatFinished ? () => null : renderInputToolbar}
+            renderSend={renderSend}
+            textInputProps={{
+              placeholder: 'Type your answer...',
+              style: { color: "#666" },
+            }}
+            renderBubble={renderBubble}
+            renderTime={() => null}
+            quickReplyStyle={{ borderWidth: 1 }}
+            quickReplyTextStyle={{
+              color: '#333',
+              fontWeight: '500',
+            }}
+          />
+          {/* ── Done button replaces text input once chat finished ────────────────── */}
+          {chatFinished && (
+            <TouchableOpacity onPress={() => navigate("cheetahMode")} style={styles.doneButton}>
+              <Text style={styles.doneText}>Done</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
   container: {
     flex: 1,
     backgroundColor: '#fff',
   },
+  inputToolbar: {
+    backgroundColor: '#fff',
+    borderRadius: 25,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    borderWidth: 2,
+    borderTopWidth: 2,
+    borderColor: '#eee',
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+  },
+  sendContainer: {
+    alignSelf: 'center',
+    marginRight: 10,
+  },
+  botBubble: {
+    backgroundColor: "#FFE4EB",
+    padding: 5,
+    marginRight: 8,
+  },
+  botText: {
+    color: "#333",
+  },
+  userBubble: {
+    backgroundColor: "#FFF7F9",
+    padding: 10,
+    borderRadius: 16,
+    marginLeft: 40,
+  },
+  userText: {
+    color: "#D44A62",
+  },
+  doneButton: {
+    backgroundColor: '#E85C74',
+    paddingVertical: 14,
+    margin: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
+  doneText: {
+    color: "#fff",
+    fontWeight: '500',
+  }
 });
 
 export default EventBotScreen;
