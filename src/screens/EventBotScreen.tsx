@@ -10,7 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GiftedChat, IMessage, QuickReplies, Bubble } from 'react-native-gifted-chat';
+import { GiftedChat, IMessage, Bubble } from 'react-native-gifted-chat';
 import { Screen } from '../../App';
 import EventBotHeader from '../components/EventBotHeader';
 
@@ -18,14 +18,34 @@ interface Question {
   id: number;
   text: string;
   field: string;
-  quickReplies?: QuickReplies;
 }
 
 interface Props {
   navigate: (screen: Screen) => void;
 }
 
+type SetupType = 'hotspot' | 'event';
+type Phase = 'intro' | 'collecting' | 'done';
+
 const BOT_USER = { _id: 2, name: 'Event Bot' };
+
+const INTRO_TEXT =
+  "Hi! I'm your AI Event Assistant 🐆\nI'll help you get set up on RealSwipe in just a few steps.\n\nWhat would you like to set up — a Hotspot or an Event?";
+
+const HOTSPOT_QUESTIONS: Question[] = [
+  { id: 1, text: 'Where should this Hotspot be located?', field: 'location' },
+  {
+    id: 2,
+    text: 'What kind of place is it? For example: street, bar, beach, park, café, or venue.',
+    field: 'placeType',
+  },
+];
+
+const EVENT_QUESTIONS: Question[] = [
+  { id: 1, text: 'How many people will attend the event?', field: 'attendees' },
+  { id: 2, text: "Where's the venue?", field: 'venue' },
+  { id: 3, text: 'What date and time is it happening?', field: 'dateTime' },
+];
 
 const CheetahAvatar = ({ scale }: { scale: (n: number) => number }) => (
   <View
@@ -47,46 +67,28 @@ const avatarStyles = StyleSheet.create({
   },
 });
 
-const QUESTIONS: Question[] = [
-  {
-    id: 1,
-    text: "Hi! I'm your AI Event Assistant 🐆\nI'll guide you through a few quick questions to help you host your event on RealSwipe.\n\nLet's get started!",
-    field: 'intro',
-  },
-  {
-    id: 2,
-    text: "What's the host's Instagram or organization Instagram ID?",
-    field: 'instagramId',
-  },
-  {
-    id: 3,
-    text: 'Great! Where is the venue?',
-    field: 'venue',
-  },
-  {
-    id: 4,
-    text: 'How many people will attend?',
-    field: 'attendees',
-  },
-  {
-    id: 5,
-    text: "What's the purpose of this event?",
-    field: 'purpose',
-    quickReplies: {
-      type: 'radio',
-      values: [
-        { title: '🎉 Social', value: 'Social' },
-        { title: '💼 Business', value: 'Business' },
-        { title: '❤️ Charity', value: 'Charity' },
-        { title: '📚 Education', value: 'Education' },
-        { title: '⚽ Sports', value: 'Sports' },
-      ],
-    },
-  },
-];
-
-// Questions that actually collect user input (skip the intro)
-const COLLECTION_START = 1;
+const buildSummaryText = (
+  type: SetupType,
+  collectedAnswers: Record<string, string>,
+): string => {
+  if (type === 'hotspot') {
+    return (
+      "Here's a summary of your Hotspot:\n\n" +
+      `Type: Hotspot\n` +
+      `📍 Location: ${collectedAnswers.location}\n` +
+      `🏠 Place type: ${collectedAnswers.placeType}\n\n` +
+      'Does everything look right?'
+    );
+  }
+  return (
+    "Here's a summary of your Event:\n\n" +
+    `Type: Event\n` +
+    `👥 Attendees: ${collectedAnswers.attendees}\n` +
+    `📍 Venue: ${collectedAnswers.venue}\n` +
+    `📅 Date & time: ${collectedAnswers.dateTime}\n\n` +
+    'Does everything look right?'
+  );
+};
 
 const EventBotScreen = ({ navigate }: Props) => {
   const { width } = useWindowDimensions();
@@ -94,101 +96,130 @@ const EventBotScreen = ({ navigate }: Props) => {
   const scale = (size: number) => Math.round((width / 390) * size);
 
   const [messages, setMessages] = useState<IMessage[]>([]);
-  const [currentQuestion, setCurrentQuestion] = useState(COLLECTION_START);
+  const [phase, setPhase] = useState<Phase>('intro');
+  const [setupType, setSetupType] = useState<SetupType | null>(null);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [chatFinished, setChatFinished] = useState(false);
   const [inputText, setInputText] = useState('');
 
   useEffect(() => {
-    // Show intro message first, then first question after short delay
     const introMsg: IMessage = {
       _id: 1,
-      text: QUESTIONS[0].text,
+      text: INTRO_TEXT,
       createdAt: new Date(),
       user: BOT_USER,
+      quickReplies: {
+        type: 'radio',
+        values: [
+          { title: '📍 Hotspot', value: 'hotspot' },
+          { title: '🎉 Event', value: 'event' },
+        ],
+      },
     };
     setMessages([introMsg]);
+  }, []);
 
-    const timer = setTimeout(() => {
-      const firstQ = QUESTIONS[COLLECTION_START];
-      const questionMsg: IMessage = {
-        _id: 2,
-        text: firstQ.text,
+  const handleTypeSelection = useCallback((type: SetupType) => {
+    setSetupType(type);
+    setPhase('collecting');
+
+    const questions = type === 'hotspot' ? HOTSPOT_QUESTIONS : EVENT_QUESTIONS;
+
+    setTimeout(() => {
+      const firstQMsg: IMessage = {
+        _id: Math.random(),
+        text: questions[0].text,
         createdAt: new Date(),
         user: BOT_USER,
-        quickReplies: firstQ.quickReplies,
       };
-      setMessages(prev => GiftedChat.append(prev, [questionMsg]));
+      setMessages(prev => GiftedChat.append(prev, [firstQMsg]));
+      setCurrentQuestionIndex(0);
     }, 600);
-
-    return () => clearTimeout(timer);
   }, []);
 
   const onSend = useCallback(
     (newMessages: IMessage[] = []) => {
-      const userMessage = newMessages[0];
+      if (phase !== 'collecting' || setupType === null) {
+        return;
+      }
 
+      const activeType = setupType;
+      const userMessage = newMessages[0];
       setMessages(prev => GiftedChat.append(prev, newMessages));
 
-      const currentQ = QUESTIONS[currentQuestion];
+      const questions = activeType === 'hotspot' ? HOTSPOT_QUESTIONS : EVENT_QUESTIONS;
+      const currentQ = questions[currentQuestionIndex];
       const updatedAnswers = { ...answers, [currentQ.field]: userMessage.text };
       setAnswers(updatedAnswers);
 
       setTimeout(() => {
-        const nextIndex = currentQuestion + 1;
+        const nextIndex = currentQuestionIndex + 1;
 
-        if (nextIndex < QUESTIONS.length) {
+        if (nextIndex < questions.length) {
           const botMsg: IMessage = {
             _id: Math.random(),
-            text: QUESTIONS[nextIndex].text,
+            text: questions[nextIndex].text,
             createdAt: new Date(),
             user: BOT_USER,
-            quickReplies: QUESTIONS[nextIndex].quickReplies,
           };
           setMessages(prev => GiftedChat.append(prev, [botMsg]));
-          setCurrentQuestion(nextIndex);
+          setCurrentQuestionIndex(nextIndex);
         } else {
-          const summary = `Perfect! Here's your submission:\n\n📸 Instagram: ${updatedAnswers.instagramId}\n📍 Venue: ${updatedAnswers.venue}\n👥 Attendees: ${updatedAnswers.attendees}\n🎯 Purpose: ${userMessage.text}\n\n✅ Your event has been submitted for review! You'll hear back within 24 hours.`;
-
           const summaryMsg: IMessage = {
             _id: Math.random(),
-            text: summary,
+            text: buildSummaryText(activeType, updatedAnswers),
             createdAt: new Date(),
             user: BOT_USER,
           };
           setMessages(prev => GiftedChat.append(prev, [summaryMsg]));
-          setChatFinished(true);
+          setPhase('done');
         }
       }, 800);
     },
-    [currentQuestion, answers],
+    [phase, setupType, currentQuestionIndex, answers],
   );
 
   const onQuickReply = useCallback(
     (replies: any) => {
-      const message: IMessage = {
-        _id: Math.random(),
-        text: replies[0].value,
-        createdAt: new Date(),
-        user: { _id: 1, name: 'You' },
-      };
-      onSend([message]);
+      const value = replies[0].value;
+
+      if (phase === 'intro') {
+        const userMsg: IMessage = {
+          _id: Math.random(),
+          text: replies[0].title,
+          createdAt: new Date(),
+          user: { _id: 1, name: 'You' },
+        };
+        setMessages(prev => GiftedChat.append(prev, [userMsg]));
+        handleTypeSelection(value as SetupType);
+      } else {
+        const message: IMessage = {
+          _id: Math.random(),
+          text: value,
+          createdAt: new Date(),
+          user: { _id: 1, name: 'You' },
+        };
+        onSend([message]);
+      }
     },
-    [onSend],
+    [phase, handleTypeSelection, onSend],
   );
 
   const handleExit = () => {
     setMessages([]);
     setAnswers({});
-    setCurrentQuestion(COLLECTION_START);
-    setChatFinished(false);
+    setPhase('intro');
+    setSetupType(null);
+    setCurrentQuestionIndex(0);
     setInputText('');
     navigate('cheetahMode');
   };
 
   const handleSend = useCallback(() => {
     const text = inputText.trim();
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     onSend([
       {
         _id: Math.random(),
@@ -212,7 +243,6 @@ const EventBotScreen = ({ navigate }: Props) => {
         },
       ]}
     >
-      {/* Leading cheetah icon */}
       <View
         style={[
           styles.inputCheetahCircle,
@@ -222,7 +252,6 @@ const EventBotScreen = ({ navigate }: Props) => {
         <Text style={{ fontSize: scale(18) }}>🐆</Text>
       </View>
 
-      {/* Text input */}
       <TextInput
         style={[styles.textInput, { fontSize: scale(15) }]}
         placeholder="Type your answer..."
@@ -234,7 +263,6 @@ const EventBotScreen = ({ navigate }: Props) => {
         blurOnSubmit={false}
       />
 
-      {/* Send button */}
       <TouchableOpacity
         style={[
           styles.sendButton,
@@ -269,6 +297,7 @@ const EventBotScreen = ({ navigate }: Props) => {
   );
 
   const keyboardOffset = Platform.OS === 'ios' ? insets.top + 56 : 0;
+  const showInput = phase === 'collecting';
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -285,7 +314,7 @@ const EventBotScreen = ({ navigate }: Props) => {
             onQuickReply={onQuickReply}
             user={{ _id: 1, name: 'You' }}
             renderAvatar={renderAvatar}
-            renderInputToolbar={chatFinished ? () => null : renderInputToolbar}
+            renderInputToolbar={showInput ? renderInputToolbar : () => null}
             renderSend={() => null}
             renderBubble={renderBubble}
             renderTime={() => null}
@@ -298,7 +327,7 @@ const EventBotScreen = ({ navigate }: Props) => {
             minInputToolbarHeight={scale(64)}
             bottomOffset={Platform.OS === 'ios' ? insets.bottom : 0}
           />
-          {chatFinished && (
+          {phase === 'done' && (
             <TouchableOpacity
               onPress={() => navigate('cheetahMode')}
               style={[
