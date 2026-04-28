@@ -1,6 +1,5 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, useWindowDimensions } from 'react-native';
-import Feather from 'react-native-vector-icons/Feather';
 
 interface Props {
   handleExit: () => void;
@@ -13,9 +12,8 @@ export default function EventBotHeader({ handleExit }: Props) {
   return (
     <View style={styles.chatHeader}>
       <View style={styles.leftSection}>
-        {/* Cheetah icon in a branded circle */}
         <View style={[styles.iconCircle, { width: scale(44), height: scale(44), borderRadius: scale(22) }]}>
-          <Text style={[styles.cheetahEmoji, { fontSize: scale(24) }]}>🐆</Text>
+          <Text style={{ fontSize: scale(24) }}>🐆</Text>
         </View>
         <View>
           <Text style={[styles.headerTitle, { fontSize: scale(16) }]}>AI Event Assistant</Text>
@@ -24,9 +22,10 @@ export default function EventBotHeader({ handleExit }: Props) {
       </View>
       <TouchableOpacity
         onPress={handleExit}
-        style={[styles.exitIconCircle, { width: scale(33), height: scale(33), borderRadius: scale(22) }]}
+        style={[styles.exitButton, { width: scale(33), height: scale(33), borderRadius: scale(17) }]}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
-        <Feather name="x" style={[styles.exitIcon, { fontSize: scale(18) }]} />
+        <Text style={[styles.exitIcon, { fontSize: scale(16) }]}>✕</Text>
       </TouchableOpacity>
     </View>
   );
@@ -41,6 +40,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 2,
     borderBottomColor: '#eee',
+    backgroundColor: '#fff',
   },
   leftSection: {
     flexDirection: 'row',
@@ -52,9 +52,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cheetahEmoji: {
-    lineHeight: undefined,
-  },
   headerTitle: {
     fontWeight: '600',
     color: '#111',
@@ -62,13 +59,14 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     color: '#666',
   },
-  exitIconCircle: {
+  exitButton: {
     backgroundColor: '#FFE4EB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   exitIcon: {
-    fontWeight: '600',
     color: '#E85C74',
+    fontWeight: '700',
+    lineHeight: undefined,
   },
 });
